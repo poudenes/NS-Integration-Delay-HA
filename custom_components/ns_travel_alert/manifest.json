@@ -5,6 +5,10 @@
     "mobile_app",
     "notify"
   ],
+  "categories": [
+    "vehicles_transport.public_transport",
+    "productivity_information.calendars_todos"
+  ],
   "codeowners": [
     "@poudenes"
   ],

@@ -3,12 +3,14 @@
 from datetime import datetime, timedelta, timezone
 import importlib.util
 from pathlib import Path
+import sys
 
 _spec = importlib.util.spec_from_file_location(
     "ns_api",
     Path(__file__).parents[1] / "custom_components/ns_travel_alert/ns_api.py",
 )
 ns_api = importlib.util.module_from_spec(_spec)
+sys.modules["ns_api"] = ns_api  # dataclasses need the module registered
 _spec.loader.exec_module(ns_api)
 
 TZ = timezone(timedelta(hours=1))
