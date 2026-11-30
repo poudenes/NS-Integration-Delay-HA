@@ -1,0 +1,22 @@
+{
+  "domain": "ns_travel_alert",
+  "name": "NS Reisalarm",
+  "after_dependencies": [
+    "mobile_app",
+    "notify"
+  ],
+  "codeowners": [
+    "@poudenes"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "calendar"
+  ],
+  "documentation": "https://github.com/poudenes/NS-Integration-Delay-HA",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/poudenes/NS-Integration-Delay-HA/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.0.0"
+}

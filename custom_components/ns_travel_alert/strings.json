@@ -1,0 +1,130 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "NS Reisalarm",
+        "description": "Enter your NS API key (Ocp-Apim-Subscription-Key from apiportal.ns.nl, product 'Ns-App'). Add routes afterwards via 'Add route'.",
+        "data": {
+          "api_key": "API key"
+        }
+      },
+      "reauth_confirm": {
+        "title": "New API key",
+        "description": "The NS API key no longer works.",
+        "data": {
+          "api_key": "API key"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid API key",
+      "cannot_connect": "Cannot connect to the NS API"
+    },
+    "abort": {
+      "already_configured": "NS Travel Alert is already set up. Add routes on the integration page.",
+      "reauth_successful": "API key updated",
+      "single_instance_allowed": "NS Travel Alert is already set up."
+    }
+  },
+  "config_subentries": {
+    "route": {
+      "initiate_flow": {
+        "user": "Add route"
+      },
+      "entry_type": "Route",
+      "step": {
+        "user": {
+          "title": "New route",
+          "data": {
+            "from_station": "Departure station (code)",
+            "to_station": "Arrival station (code)",
+            "calendar": "Calendar",
+            "minutes_before": "Minutes before appointment to check",
+            "notify_targets": "Notify (HA companion app)",
+            "keyword": "Only appointments containing keyword (optional)",
+            "delay_threshold": "Report delays from (min)",
+            "trips_to_check": "Number of trains to check",
+            "notify_when_ok": "Also notify when everything is fine"
+          },
+          "data_description": {
+            "from_station": "NS station code, e.g. ASDZ, UT, RTD",
+            "to_station": "NS station code, e.g. UT",
+            "calendar": "An appointment in this calendar triggers the route check",
+            "minutes_before": "This many minutes before the appointment starts the route is checked (then every 5 min until it starts)",
+            "notify_targets": "Phones with the Home Assistant app (notify.mobile_app_…)",
+            "keyword": "Empty = every timed appointment. Searches title, description and location",
+            "trips_to_check": "The next trains from the moment of checking"
+          }
+        },
+        "reconfigure": {
+          "title": "Edit route",
+          "data": {
+            "from_station": "Departure station (code)",
+            "to_station": "Arrival station (code)",
+            "calendar": "Calendar",
+            "minutes_before": "Minutes before appointment to check",
+            "notify_targets": "Notify (HA companion app)",
+            "keyword": "Only appointments containing keyword (optional)",
+            "delay_threshold": "Report delays from (min)",
+            "trips_to_check": "Number of trains to check",
+            "notify_when_ok": "Also notify when everything is fine"
+          },
+          "data_description": {
+            "from_station": "NS station code, e.g. ASDZ, UT, RTD",
+            "to_station": "NS station code, e.g. UT",
+            "calendar": "An appointment in this calendar triggers the route check",
+            "minutes_before": "This many minutes before the appointment starts the route is checked (then every 5 min until it starts)",
+            "notify_targets": "Phones with the Home Assistant app (notify.mobile_app_…)",
+            "keyword": "Empty = every timed appointment. Searches title, description and location",
+            "trips_to_check": "The next trains from the moment of checking"
+          }
+        }
+      },
+      "error": {
+        "invalid_auth": "Invalid API key",
+        "cannot_connect": "Cannot connect to the NS API",
+        "invalid_station": "NS does not recognise this route/station code",
+        "same_station": "Departure and arrival station are the same",
+        "no_targets": "Choose at least one phone"
+      },
+      "abort": {
+        "reconfigure_successful": "Route updated"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "ok": "OK",
+          "delayed": "Delayed",
+          "disrupted": "Disrupted",
+          "cancelled": "Cancelled",
+          "unknown": "Unknown",
+          "error": "Error"
+        }
+      },
+      "delay": {
+        "name": "Delay"
+      }
+    },
+    "button": {
+      "check_now": {
+        "name": "Check now"
+      }
+    }
+  },
+  "services": {
+    "check_route": {
+      "name": "Check route",
+      "description": "Check the route of this status sensor now.",
+      "fields": {
+        "send_notification": {
+          "name": "Send notification",
+          "description": "Send the result to the configured phones."
+        }
+      }
+    }
+  }
+}

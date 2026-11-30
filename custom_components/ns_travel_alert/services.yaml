@@ -1,0 +1,10 @@
+check_route:
+  target:
+    entity:
+      integration: ns_travel_alert
+      domain: sensor
+  fields:
+    send_notification:
+      default: false
+      selector:
+        boolean:

@@ -1,0 +1,130 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "NS Reisalarm",
+        "description": "Vul je NS API-sleutel in (Ocp-Apim-Subscription-Key van apiportal.ns.nl, product 'Ns-App'). Routes voeg je daarna toe via 'Route toevoegen'.",
+        "data": {
+          "api_key": "API-sleutel"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nieuwe API-sleutel",
+        "description": "De NS API-sleutel werkt niet meer.",
+        "data": {
+          "api_key": "API-sleutel"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "API-sleutel ongeldig",
+      "cannot_connect": "Kan de NS API niet bereiken"
+    },
+    "abort": {
+      "already_configured": "NS Reisalarm is al ingesteld. Voeg routes toe via de integratiepagina.",
+      "reauth_successful": "API-sleutel bijgewerkt",
+      "single_instance_allowed": "NS Reisalarm is al ingesteld."
+    }
+  },
+  "config_subentries": {
+    "route": {
+      "initiate_flow": {
+        "user": "Route toevoegen"
+      },
+      "entry_type": "Route",
+      "step": {
+        "user": {
+          "title": "Nieuwe route",
+          "data": {
+            "from_station": "Vertrekstation (code)",
+            "to_station": "Aankomststation (code)",
+            "calendar": "Agenda",
+            "minutes_before": "Minuten vóór afspraak controleren",
+            "notify_targets": "Melding sturen naar (HA app)",
+            "keyword": "Alleen afspraken met trefwoord (optioneel)",
+            "delay_threshold": "Melden vanaf vertraging (min)",
+            "trips_to_check": "Aantal treinen controleren",
+            "notify_when_ok": "Ook melden als alles goed is"
+          },
+          "data_description": {
+            "from_station": "NS-stationscode, bijv. ASDZ, UT, RTD",
+            "to_station": "NS-stationscode, bijv. UT",
+            "calendar": "Bij een afspraak in deze agenda wordt de route gecontroleerd",
+            "minutes_before": "Zoveel minuten vóór de start van de afspraak wordt de route gecontroleerd (en daarna elke 5 min tot de afspraak)",
+            "notify_targets": "Telefoons met de Home Assistant app (notify.mobile_app_…)",
+            "keyword": "Leeg = elke afspraak met een tijd. Zoekt in titel, omschrijving en locatie",
+            "trips_to_check": "De eerstvolgende treinen vanaf het controlemoment"
+          }
+        },
+        "reconfigure": {
+          "title": "Route wijzigen",
+          "data": {
+            "from_station": "Vertrekstation (code)",
+            "to_station": "Aankomststation (code)",
+            "calendar": "Agenda",
+            "minutes_before": "Minuten vóór afspraak controleren",
+            "notify_targets": "Melding sturen naar (HA app)",
+            "keyword": "Alleen afspraken met trefwoord (optioneel)",
+            "delay_threshold": "Melden vanaf vertraging (min)",
+            "trips_to_check": "Aantal treinen controleren",
+            "notify_when_ok": "Ook melden als alles goed is"
+          },
+          "data_description": {
+            "from_station": "NS-stationscode, bijv. ASDZ, UT, RTD",
+            "to_station": "NS-stationscode, bijv. UT",
+            "calendar": "Bij een afspraak in deze agenda wordt de route gecontroleerd",
+            "minutes_before": "Zoveel minuten vóór de start van de afspraak wordt de route gecontroleerd (en daarna elke 5 min tot de afspraak)",
+            "notify_targets": "Telefoons met de Home Assistant app (notify.mobile_app_…)",
+            "keyword": "Leeg = elke afspraak met een tijd. Zoekt in titel, omschrijving en locatie",
+            "trips_to_check": "De eerstvolgende treinen vanaf het controlemoment"
+          }
+        }
+      },
+      "error": {
+        "invalid_auth": "API-sleutel ongeldig",
+        "cannot_connect": "Kan de NS API niet bereiken",
+        "invalid_station": "NS kent deze route/stationscode niet",
+        "same_station": "Vertrek- en aankomststation zijn gelijk",
+        "no_targets": "Kies minstens één telefoon"
+      },
+      "abort": {
+        "reconfigure_successful": "Route bijgewerkt"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "ok": "Geen problemen",
+          "delayed": "Vertraging",
+          "disrupted": "Verstoring",
+          "cancelled": "Rit vervalt",
+          "unknown": "Onbekend",
+          "error": "Fout"
+        }
+      },
+      "delay": {
+        "name": "Vertraging"
+      }
+    },
+    "button": {
+      "check_now": {
+        "name": "Nu controleren"
+      }
+    }
+  },
+  "services": {
+    "check_route": {
+      "name": "Route controleren",
+      "description": "Controleer de route van deze statussensor nu.",
+      "fields": {
+        "send_notification": {
+          "name": "Melding sturen",
+          "description": "Stuur het resultaat naar de ingestelde telefoons."
+        }
+      }
+    }
+  }
+}
