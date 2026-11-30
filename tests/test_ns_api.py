@@ -78,3 +78,26 @@ def test_notification_text():
     title, msg = ns_api.build_notification("ASDZ → UT", r, "Overleg", datetime(2026, 11, 30, 10, 0, tzinfo=TZ))
     assert title == "🚆 Vertraging: ASDZ → UT"
     assert msg.splitlines() == ["Afspraak: Overleg om 10:00", "08:58 → 09:17 (vertrek +6), spoor 2"]
+
+
+def test_notification_text_english():
+    r = ns_api.analyse_trips({"trips": [_trip((8, 58), (9, 17), (9, 4), (9, 23))]}, NOW, 3, 2)
+    title, msg = ns_api.build_notification(
+        "UT → ASDZ", r, "Meeting", datetime(2026, 11, 30, 15, 0, tzinfo=TZ), event_is_end=True, lang="en"
+    )
+    assert title == "🚆 Delay: UT → ASDZ"
+    assert msg.splitlines() == ["Last appointment: Meeting ends at 15:00", "08:58 → 09:17 (departure +6), platform 2"]
+
+
+def test_notification_language():
+    assert ns_api.notification_language("nl") == "nl"
+    assert ns_api.notification_language("nl-BE") == "nl"
+    assert ns_api.notification_language("en") == "en"
+    assert ns_api.notification_language("de") == "en"
+    assert ns_api.notification_language(None) == "en"
+
+
+def test_no_trips_translated():
+    r = ns_api.analyse_trips({"trips": []}, NOW, 3, 2)
+    assert ns_api.build_notification("A → B", r, None, None, lang="nl")[1] == "Geen reismogelijkheden gevonden"
+    assert ns_api.build_notification("A → B", r, None, None, lang="en")[1] == "No trips found"

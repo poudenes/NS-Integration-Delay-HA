@@ -46,6 +46,7 @@ from .ns_api import (
     RouteResult,
     analyse_trips,
     build_notification,
+    notification_language,
 )
 from .schedule import MODE_EVERY, CalendarItem, CheckMoment, check_moments
 
@@ -242,7 +243,10 @@ class NSTravelAlertManager:
         now = dt_util.now()
         try:
             payload = await self.client.get_trips(
-                cfg[CONF_FROM_STATION], cfg[CONF_TO_STATION], now
+                cfg[CONF_FROM_STATION],
+                cfg[CONF_TO_STATION],
+                now,
+                notification_language(self.hass.config.language),
             )
             result = analyse_trips(
                 payload,
@@ -300,6 +304,7 @@ class NSTravelAlertManager:
             event.summary if event else None,
             event.anchor if event else None,
             event_is_end=bool(event and event.is_end),
+            lang=notification_language(self.hass.config.language),
         )
         data: dict[str, Any] = {
             "tag": f"{DOMAIN}_{state.subentry.subentry_id}",

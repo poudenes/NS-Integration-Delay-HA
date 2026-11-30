@@ -48,14 +48,16 @@ Tip: create two routes on the same calendar for the outward and return journey, 
    appears later, or is resolved, you get an update. Notifications for a route replace
    each other (same `tag`).
 
-Notifications are written in Dutch. Example:
+Notifications follow the language of Home Assistant: Dutch when Home Assistant is set
+to Dutch, English otherwise. NS messages (such as disruption texts) are requested in
+the same language. Example:
 
 ```
-🚆 Vertraging: ASDZ → UT
-Afspraak: Team meeting om 10:00
-08:58 → 09:17 (vertrek +6), spoor 2
-09:13 → 09:32, spoor 2
-Seinstoring tussen Amsterdam Zuid en Utrecht
+🚆 Delay: ASDZ → UT
+Appointment: Team meeting at 10:00
+08:58 → 09:17 (departure +6), platform 2
+09:13 → 09:32, platform 2
+Signal failure between Amsterdam Zuid and Utrecht
 ```
 
 ## Entities per route
@@ -70,7 +72,7 @@ Each route becomes a device with:
 
 Action `ns_travel_alert.check_route` (target: a status sensor, optional `send_notification: true`).
 
-The configuration screens and entity names are available in English and Dutch.
+The configuration screens, entity names and notifications are available in English and Dutch.
 
 ## Installation
 

@@ -228,7 +228,7 @@ def analyse_trips(
         return RouteResult(
             status=STATUS_UNKNOWN,
             checked_at=now.isoformat(),
-            error="Geen reismogelijkheden gevonden",
+            error=NO_TRIPS_ERROR,
         )
 
     status = max((t.status for t in trips), key=STATUS_SEVERITY.__getitem__)
@@ -246,35 +246,76 @@ def _hhmm(value: str | None) -> str:
     return parsed.strftime("%H:%M") if parsed else "?"
 
 
-_STATUS_LABEL_NL = {
-    STATUS_OK: "Geen problemen",
-    STATUS_DELAYED: "Vertraging",
-    STATUS_DISRUPTED: "Verstoring",
-    STATUS_CANCELLED: "Rit vervalt",
-    STATUS_UNKNOWN: "Onbekend",
-    STATUS_ERROR: "Fout",
+NO_TRIPS_ERROR = "No trips found"
+
+TEXTS: dict[str, dict[str, str]] = {
+    "nl": {
+        STATUS_OK: "Geen problemen",
+        STATUS_DELAYED: "Vertraging",
+        STATUS_DISRUPTED: "Verstoring",
+        STATUS_CANCELLED: "Rit vervalt",
+        STATUS_UNKNOWN: "Onbekend",
+        STATUS_ERROR: "Fout",
+        "cancelled": "vervalt",
+        "departure": "vertrek",
+        "arrival": "aankomst",
+        "track": "spoor",
+        "transfers": "{n}x overstap",
+        "appointment": "Afspraak",
+        "last_appointment": "Laatste afspraak",
+        "at": "om",
+        "ends_at": "eindigt om",
+        "no_trips": "Geen reismogelijkheden gevonden",
+    },
+    "en": {
+        STATUS_OK: "No problems",
+        STATUS_DELAYED: "Delay",
+        STATUS_DISRUPTED: "Disruption",
+        STATUS_CANCELLED: "Train cancelled",
+        STATUS_UNKNOWN: "Unknown",
+        STATUS_ERROR: "Error",
+        "cancelled": "cancelled",
+        "departure": "departure",
+        "arrival": "arrival",
+        "track": "platform",
+        "transfers": "{n} transfer(s)",
+        "appointment": "Appointment",
+        "last_appointment": "Last appointment",
+        "at": "at",
+        "ends_at": "ends at",
+        "no_trips": "No trips found",
+    },
 }
 
 
-def status_label(status: str) -> str:
-    """Dutch label for a status."""
-    return _STATUS_LABEL_NL.get(status, status)
+def notification_language(ha_language: str | None) -> str:
+    """Dutch when Home Assistant is set to Dutch, English otherwise."""
+    return "nl" if (ha_language or "").lower().startswith("nl") else "en"
 
 
-def format_trip_line(trip: TripInfo) -> str:
-    """One human readable line per trip, e.g. ``09:12 → 09:40 (+5) spoor 4``."""
+def _t(lang: str, key: str) -> str:
+    return TEXTS.get(lang, TEXTS["en"]).get(key, key)
+
+
+def status_label(status: str, lang: str = "nl") -> str:
+    """Label for a status in the given language."""
+    return _t(lang, status)
+
+
+def format_trip_line(trip: TripInfo, lang: str = "nl") -> str:
+    """One line per trip, e.g. ``09:12 → 09:40 (vertrek +5), spoor 4``."""
     line = f"{_hhmm(trip.departure_planned)} → {_hhmm(trip.arrival_planned)}"
     if trip.cancelled:
-        line += " ❌ vervalt"
+        line += f" ❌ {_t(lang, 'cancelled')}"
     else:
         if trip.departure_delay:
-            line += f" (vertrek +{trip.departure_delay})"
+            line += f" ({_t(lang, 'departure')} +{trip.departure_delay})"
         if trip.arrival_delay and trip.arrival_delay != trip.departure_delay:
-            line += f" (aankomst +{trip.arrival_delay})"
+            line += f" ({_t(lang, 'arrival')} +{trip.arrival_delay})"
         if trip.departure_track:
-            line += f", spoor {trip.departure_track}"
+            line += f", {_t(lang, 'track')} {trip.departure_track}"
         if trip.transfers:
-            line += f", {trip.transfers}x overstap"
+            line += ", " + _t(lang, "transfers").format(n=trip.transfers)
     if trip.status == STATUS_DISRUPTED:
         line += " ⚠️"
     return line
@@ -286,19 +327,20 @@ def build_notification(
     event_summary: str | None,
     event_start: datetime | None,
     event_is_end: bool = False,
+    lang: str = "nl",
 ) -> tuple[str, str]:
     """Build (title, message) for a push notification."""
     icon = "✅" if result.status == STATUS_OK else "🚆"
-    title = f"{icon} {status_label(result.status)}: {route_name}"
+    title = f"{icon} {status_label(result.status, lang)}: {route_name}"
     lines: list[str] = []
     if event_summary:
-        word = "eindigt om" if event_is_end else "om"
+        word = _t(lang, "ends_at" if event_is_end else "at")
         when = f" {word} {event_start.strftime('%H:%M')}" if event_start else ""
-        label = "Laatste afspraak" if event_is_end else "Afspraak"
+        label = _t(lang, "last_appointment" if event_is_end else "appointment")
         lines.append(f"{label}: {event_summary}{when}")
     if result.error:
-        lines.append(result.error)
-    lines.extend(format_trip_line(t) for t in result.trips)
+        lines.append(_t(lang, "no_trips") if result.error == NO_TRIPS_ERROR else result.error)
+    lines.extend(format_trip_line(t, lang) for t in result.trips)
     lines.extend(result.messages[:3])
     return title, "\n".join(lines)
 
@@ -311,7 +353,7 @@ class NSApiClient:
         self._api_key = api_key
 
     async def get_trips(
-        self, from_station: str, to_station: str, when: datetime
+        self, from_station: str, to_station: str, when: datetime, lang: str = "nl"
     ) -> dict[str, Any]:
         """Fetch trip advice departing from ``when``."""
         params = {
@@ -319,6 +361,7 @@ class NSApiClient:
             "toStation": to_station,
             "dateTime": when.isoformat(timespec="seconds"),
             "searchForArrival": "false",
+            "lang": lang,
         }
         headers = {"Ocp-Apim-Subscription-Key": self._api_key}
         try:
