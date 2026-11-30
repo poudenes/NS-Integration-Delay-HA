@@ -14,22 +14,37 @@ Per **route** stel je in:
 |---|---|
 | Vertrekstation → aankomststation | `ASDZ` → `UT`, `UT` → `RTD` |
 | Agenda | `calendar.werk` |
-| Minuten vóór de afspraak controleren | `60` |
+| Controleren voor | elke afspraak / eerste afspraak van de dag / laatste afspraak van de dag |
+| Minuten vóór het controlemoment | `60` |
 | Wie krijgt de melding (HA app) | `mobile_app_iphone_peter` (meerdere mogelijk) |
 | Trefwoord (optioneel) | `kantoor` → alleen afspraken met dat woord |
 | Vertraging vanaf (min) | `3` |
 | Aantal treinen controleren | `3` |
 | Ook melden als alles goed is | uit |
 
+## Controleren voor
+
+Heb je op een dag de afspraken **10:00–13:00** en **14:00–15:00**, met 60 minuten:
+
+| Keuze | Gecontroleerd om | Handig voor |
+|---|---|---|
+| Elke afspraak (start) | 09:00 en 13:00 | elke afspraak apart |
+| Eerste afspraak van de dag (start) | 09:00 | de heenreis |
+| Laatste afspraak van de dag (einde) | 14:00 (60 min vóór 15:00) | de terugreis |
+
+Tip: maak voor heen en terug twee routes, bijv. `ASDZ → UT` met *eerste afspraak* en
+`UT → ASDZ` met *laatste afspraak*, op dezelfde agenda.
+
 ## Hoe het werkt
 
 1. Elke minuut leest de integratie per route de gekozen agenda (`calendar.get_events`).
-2. Zodra een afspraak (met tijd; hele-dag-afspraken worden overgeslagen) binnen
-   *X minuten* begint, vraagt hij bij de NS de eerstvolgende treinen op de route op.
+2. Zodra het controlemoment (start of einde van de afspraak, zie hierboven) binnen
+   *X minuten* is, vraagt hij bij de NS de eerstvolgende treinen op de route op.
+   Hele-dag-afspraken worden overgeslagen.
 3. Is een trein vervallen, verstoord (storing, werkzaamheden, vervangend vervoer,
    overstap niet mogelijk) of vertraagd boven de drempel, dan gaat er een push naar
    de gekozen telefoons (iOS *time-sensitive*, Android *high priority*).
-4. Tot de afspraak begint wordt de route elke 5 minuten opnieuw gecontroleerd.
+4. Tot het controlemoment wordt de route elke 5 minuten opnieuw gecontroleerd.
    Ontstaat er later alsnog een probleem, of is het opgelost, dan krijg je een
    update. Meldingen per route vervangen elkaar (zelfde `tag`).
 

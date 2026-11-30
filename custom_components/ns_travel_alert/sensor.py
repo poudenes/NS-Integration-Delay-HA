@@ -17,6 +17,7 @@ from .const import (
     ALL_STATUSES,
     ATTR_SEND_NOTIFICATION,
     CONF_CALENDAR,
+    CONF_CHECK_MODE,
     CONF_FROM_STATION,
     CONF_MINUTES_BEFORE,
     CONF_NOTIFY_TARGETS,
@@ -24,6 +25,7 @@ from .const import (
     SERVICE_CHECK_ROUTE,
 )
 from .entity import RouteEntity
+from .schedule import MODE_EVERY
 
 
 async def async_setup_entry(
@@ -73,15 +75,16 @@ class RouteStatusSensor(RouteEntity, SensorEntity):
             "to_station": cfg[CONF_TO_STATION],
             "calendar": cfg[CONF_CALENDAR],
             "minutes_before": cfg[CONF_MINUTES_BEFORE],
+            "check_mode": cfg.get(CONF_CHECK_MODE, MODE_EVERY),
             "notify_targets": cfg.get(CONF_NOTIFY_TARGETS, []),
         }
         if route.next_event:
             attrs["next_appointment"] = route.next_event.summary
-            attrs["next_appointment_start"] = route.next_event.start.isoformat()
+            attrs["next_appointment_time"] = route.next_event.anchor.isoformat()
             attrs["next_check"] = route.next_event.trigger_at.isoformat()
         if route.active_event:
             attrs["current_appointment"] = route.active_event.summary
-            attrs["current_appointment_start"] = route.active_event.start.isoformat()
+            attrs["current_appointment_time"] = route.active_event.anchor.isoformat()
         if route.result:
             data = route.result.as_dict()
             attrs["checked_at"] = data["checked_at"]

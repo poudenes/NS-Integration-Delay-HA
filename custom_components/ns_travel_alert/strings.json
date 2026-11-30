@@ -39,6 +39,7 @@
             "from_station": "Departure station (code)",
             "to_station": "Arrival station (code)",
             "calendar": "Calendar",
+            "check_mode": "Check before",
             "minutes_before": "Minutes before appointment to check",
             "notify_targets": "Notify (HA companion app)",
             "keyword": "Only appointments containing keyword (optional)",
@@ -50,7 +51,8 @@
             "from_station": "NS station code, e.g. ASDZ, UT, RTD",
             "to_station": "NS station code, e.g. UT",
             "calendar": "An appointment in this calendar triggers the route check",
-            "minutes_before": "This many minutes before the appointment starts the route is checked (then every 5 min until it starts)",
+            "check_mode": "With 'last appointment' the time is counted from the end of the day's last appointment (return trip)",
+            "minutes_before": "This many minutes before the check moment (start or end of the appointment) the route is checked, then every 5 min until that moment",
             "notify_targets": "Phones with the Home Assistant app (notify.mobile_app_…)",
             "keyword": "Empty = every timed appointment. Searches title, description and location",
             "trips_to_check": "The next trains from the moment of checking"
@@ -62,6 +64,7 @@
             "from_station": "Departure station (code)",
             "to_station": "Arrival station (code)",
             "calendar": "Calendar",
+            "check_mode": "Check before",
             "minutes_before": "Minutes before appointment to check",
             "notify_targets": "Notify (HA companion app)",
             "keyword": "Only appointments containing keyword (optional)",
@@ -73,7 +76,8 @@
             "from_station": "NS station code, e.g. ASDZ, UT, RTD",
             "to_station": "NS station code, e.g. UT",
             "calendar": "An appointment in this calendar triggers the route check",
-            "minutes_before": "This many minutes before the appointment starts the route is checked (then every 5 min until it starts)",
+            "check_mode": "With 'last appointment' the time is counted from the end of the day's last appointment (return trip)",
+            "minutes_before": "This many minutes before the check moment (start or end of the appointment) the route is checked, then every 5 min until that moment",
             "notify_targets": "Phones with the Home Assistant app (notify.mobile_app_…)",
             "keyword": "Empty = every timed appointment. Searches title, description and location",
             "trips_to_check": "The next trains from the moment of checking"
@@ -124,6 +128,15 @@
           "name": "Send notification",
           "description": "Send the result to the configured phones."
         }
+      }
+    }
+  },
+  "selector": {
+    "check_mode": {
+      "options": {
+        "every": "Every appointment (start)",
+        "first": "First appointment of the day (start)",
+        "last": "Last appointment of the day (end)"
       }
     }
   }

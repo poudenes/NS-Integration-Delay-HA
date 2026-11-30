@@ -39,6 +39,7 @@
             "from_station": "Vertrekstation (code)",
             "to_station": "Aankomststation (code)",
             "calendar": "Agenda",
+            "check_mode": "Controleren voor",
             "minutes_before": "Minuten vóór afspraak controleren",
             "notify_targets": "Melding sturen naar (HA app)",
             "keyword": "Alleen afspraken met trefwoord (optioneel)",
@@ -50,7 +51,8 @@
             "from_station": "NS-stationscode, bijv. ASDZ, UT, RTD",
             "to_station": "NS-stationscode, bijv. UT",
             "calendar": "Bij een afspraak in deze agenda wordt de route gecontroleerd",
-            "minutes_before": "Zoveel minuten vóór de start van de afspraak wordt de route gecontroleerd (en daarna elke 5 min tot de afspraak)",
+            "check_mode": "Bij 'laatste afspraak' wordt gerekend vanaf het einde van de laatste afspraak van de dag (terugreis)",
+            "minutes_before": "Zoveel minuten vóór het controlemoment (start of einde van de afspraak) wordt de route gecontroleerd, daarna elke 5 min tot dat moment",
             "notify_targets": "Telefoons met de Home Assistant app (notify.mobile_app_…)",
             "keyword": "Leeg = elke afspraak met een tijd. Zoekt in titel, omschrijving en locatie",
             "trips_to_check": "De eerstvolgende treinen vanaf het controlemoment"
@@ -62,6 +64,7 @@
             "from_station": "Vertrekstation (code)",
             "to_station": "Aankomststation (code)",
             "calendar": "Agenda",
+            "check_mode": "Controleren voor",
             "minutes_before": "Minuten vóór afspraak controleren",
             "notify_targets": "Melding sturen naar (HA app)",
             "keyword": "Alleen afspraken met trefwoord (optioneel)",
@@ -73,7 +76,8 @@
             "from_station": "NS-stationscode, bijv. ASDZ, UT, RTD",
             "to_station": "NS-stationscode, bijv. UT",
             "calendar": "Bij een afspraak in deze agenda wordt de route gecontroleerd",
-            "minutes_before": "Zoveel minuten vóór de start van de afspraak wordt de route gecontroleerd (en daarna elke 5 min tot de afspraak)",
+            "check_mode": "Bij 'laatste afspraak' wordt gerekend vanaf het einde van de laatste afspraak van de dag (terugreis)",
+            "minutes_before": "Zoveel minuten vóór het controlemoment (start of einde van de afspraak) wordt de route gecontroleerd, daarna elke 5 min tot dat moment",
             "notify_targets": "Telefoons met de Home Assistant app (notify.mobile_app_…)",
             "keyword": "Leeg = elke afspraak met een tijd. Zoekt in titel, omschrijving en locatie",
             "trips_to_check": "De eerstvolgende treinen vanaf het controlemoment"
@@ -124,6 +128,15 @@
           "name": "Melding sturen",
           "description": "Stuur het resultaat naar de ingestelde telefoons."
         }
+      }
+    }
+  },
+  "selector": {
+    "check_mode": {
+      "options": {
+        "every": "Elke afspraak (start)",
+        "first": "Eerste afspraak van de dag (start)",
+        "last": "Laatste afspraak van de dag (einde)"
       }
     }
   }

@@ -285,14 +285,17 @@ def build_notification(
     result: RouteResult,
     event_summary: str | None,
     event_start: datetime | None,
+    event_is_end: bool = False,
 ) -> tuple[str, str]:
     """Build (title, message) for a push notification."""
     icon = "✅" if result.status == STATUS_OK else "🚆"
     title = f"{icon} {status_label(result.status)}: {route_name}"
     lines: list[str] = []
     if event_summary:
-        when = f" om {event_start.strftime('%H:%M')}" if event_start else ""
-        lines.append(f"Afspraak: {event_summary}{when}")
+        word = "eindigt om" if event_is_end else "om"
+        when = f" {word} {event_start.strftime('%H:%M')}" if event_start else ""
+        label = "Laatste afspraak" if event_is_end else "Afspraak"
+        lines.append(f"{label}: {event_summary}{when}")
     if result.error:
         lines.append(result.error)
     lines.extend(format_trip_line(t) for t in result.trips)

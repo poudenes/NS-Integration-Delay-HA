@@ -18,6 +18,7 @@ from homeassistant.util import dt as dt_util
 from .const import (
     CONF_API_KEY,
     CONF_CALENDAR,
+    CONF_CHECK_MODE,
     CONF_DELAY_THRESHOLD,
     CONF_FROM_STATION,
     CONF_KEYWORD,
@@ -46,6 +47,7 @@ from .ns_api import (
     analyse_trips,
     build_notification,
 )
+from .schedule import MODE_EVERY, CalendarItem, CheckMoment, check_moments
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -54,14 +56,8 @@ _LOGGER = logging.getLogger(__name__)
 RECHECK_INTERVAL = timedelta(minutes=5)
 
 
-@dataclass
-class UpcomingEvent:
-    """A calendar appointment that triggers a route check."""
-
-    key: str
-    summary: str
-    start: datetime
-    trigger_at: datetime
+# Kept as a name for readability: a moment at which a route is checked.
+UpcomingEvent = CheckMoment
 
 
 @dataclass
@@ -142,12 +138,17 @@ class NSTravelAlertManager:
         cfg = state.cfg
         now = dt_util.now()
         minutes_before = int(cfg.get(CONF_MINUTES_BEFORE, DEFAULT_MINUTES_BEFORE))
-        events = await self._async_get_events(
+        # Whole days (today + tomorrow), so "first"/"last appointment of the
+        # day" also sees appointments that already started.
+        day_start = dt_util.start_of_local_day(now)
+        items = await self._async_get_events(
             cfg[CONF_CALENDAR],
-            now,
-            now + timedelta(minutes=minutes_before) + timedelta(days=1),
+            day_start,
+            day_start + timedelta(days=2),
             cfg.get(CONF_KEYWORD) or "",
-            minutes_before,
+        )
+        events = check_moments(
+            items, cfg.get(CONF_CHECK_MODE, MODE_EVERY), minutes_before
         )
 
         # Forget old events.
@@ -156,7 +157,7 @@ class NSTravelAlertManager:
                 state.seen.pop(key, None)
                 state.notified.pop(key, None)
 
-        active = next((e for e in events if e.trigger_at <= now < e.start), None)
+        active = next((e for e in events if e.trigger_at <= now < e.anchor), None)
         upcoming = next((e for e in events if e.trigger_at > now), None)
         changed = (
             state.next_event != upcoming
@@ -166,7 +167,7 @@ class NSTravelAlertManager:
         state.active_event = active
 
         if active is not None:
-            state.seen[active.key] = active.start
+            state.seen[active.key] = active.anchor
             due = (
                 active.key not in state.notified
                 or state.last_check is None
@@ -184,8 +185,7 @@ class NSTravelAlertManager:
         start: datetime,
         end: datetime,
         keyword: str,
-        minutes_before: int,
-    ) -> list[UpcomingEvent]:
+    ) -> list[CalendarItem]:
         try:
             response = await self.hass.services.async_call(
                 "calendar",
@@ -204,18 +204,18 @@ class NSTravelAlertManager:
 
         raw_events = ((response or {}).get(calendar) or {}).get("events") or []
         keyword_l = keyword.lower()
-        events: list[UpcomingEvent] = []
+        events: list[CalendarItem] = []
         for raw in raw_events:
-            start_raw = raw.get("start")
+            start_raw, end_raw = raw.get("start"), raw.get("end")
             # All-day events have no time; there is no train to catch.
             if not isinstance(start_raw, str) or "T" not in start_raw:
                 continue
             ev_start = dt_util.parse_datetime(start_raw)
+            ev_end = dt_util.parse_datetime(end_raw) if isinstance(end_raw, str) else None
             if ev_start is None:
                 continue
             ev_start = dt_util.as_local(ev_start)
-            if ev_start <= start:
-                continue
+            ev_end = dt_util.as_local(ev_end) if ev_end else ev_start
             summary = raw.get("summary") or ""
             if keyword_l:
                 haystack = " ".join(
@@ -223,15 +223,7 @@ class NSTravelAlertManager:
                 ).lower()
                 if keyword_l not in haystack:
                     continue
-            events.append(
-                UpcomingEvent(
-                    key=f"{summary}|{ev_start.isoformat()}",
-                    summary=summary,
-                    start=ev_start,
-                    trigger_at=ev_start - timedelta(minutes=minutes_before),
-                )
-            )
-        events.sort(key=lambda e: e.start)
+            events.append(CalendarItem(summary=summary, start=ev_start, end=ev_end))
         return events
 
     # ----------------------------------------------------------------- check
@@ -306,7 +298,8 @@ class NSTravelAlertManager:
             state.name,
             result,
             event.summary if event else None,
-            event.start if event else None,
+            event.anchor if event else None,
+            event_is_end=bool(event and event.is_end),
         )
         data: dict[str, Any] = {
             "tag": f"{DOMAIN}_{state.subentry.subentry_id}",

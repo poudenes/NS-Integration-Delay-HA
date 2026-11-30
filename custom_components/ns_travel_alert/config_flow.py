@@ -40,6 +40,7 @@ from homeassistant.util import dt as dt_util
 from .const import (
     CONF_API_KEY,
     CONF_CALENDAR,
+    CONF_CHECK_MODE,
     CONF_DELAY_THRESHOLD,
     CONF_FROM_STATION,
     CONF_KEYWORD,
@@ -55,6 +56,7 @@ from .const import (
     SUBENTRY_TYPE_ROUTE,
 )
 from .ns_api import NSApiClient, NSApiError, NSAuthError, NSInvalidStationError
+from .schedule import CHECK_MODES, MODE_EVERY
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -179,6 +181,15 @@ def _route_schema(hass: HomeAssistant, defaults: dict[str, Any]) -> vol.Schema:
             vol.Required(
                 CONF_CALENDAR, default=defaults.get(CONF_CALENDAR, vol.UNDEFINED)
             ): EntitySelector(EntitySelectorConfig(domain="calendar")),
+            vol.Required(
+                CONF_CHECK_MODE, default=defaults.get(CONF_CHECK_MODE, MODE_EVERY)
+            ): SelectSelector(
+                SelectSelectorConfig(
+                    options=CHECK_MODES,
+                    translation_key=CONF_CHECK_MODE,
+                    mode=SelectSelectorMode.LIST,
+                )
+            ),
             vol.Required(
                 CONF_MINUTES_BEFORE,
                 default=defaults.get(CONF_MINUTES_BEFORE, DEFAULT_MINUTES_BEFORE),
