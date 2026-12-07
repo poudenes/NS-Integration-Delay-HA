@@ -20,6 +20,7 @@ For each **route** you configure:
 | Keyword (optional) | `office` → only appointments containing that word |
 | Report delays from (min) | `3` |
 | Number of trains to check | `3` |
+| Keep checking until the check moment | off |
 | Also notify when everything is fine | off |
 
 ## Check before
@@ -44,9 +45,12 @@ Tip: create two routes on the same calendar for the outward and return journey, 
 3. If a train is cancelled, disrupted (outage, maintenance, replacement transport,
    transfer not possible) or delayed beyond the threshold, a push notification is sent
    to the selected phones (iOS *time-sensitive*, Android *high priority*).
-4. Until the check moment the route is checked again every 5 minutes. If a problem
-   appears later, or is resolved, you get an update. Notifications for a route replace
-   each other (same `tag`).
+4. By default that is the only check: if there was no problem X minutes before, you
+   get no notification for that appointment. If Home Assistant was not running at
+   that moment, the check still runs up to 10 minutes late; after that it is skipped.
+5. With **Keep checking until the check moment** turned on, the route is checked
+   again every 5 minutes until the check moment. If a problem appears later, or is
+   resolved, you get an update. Notifications for a route replace each other (same `tag`).
 
 Notifications follow the language of Home Assistant: Dutch when Home Assistant is set
 to Dutch, English otherwise. NS messages (such as disruption texts) are requested in

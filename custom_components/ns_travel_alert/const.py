@@ -21,6 +21,7 @@ CONF_KEYWORD: Final = "keyword"
 CONF_NOTIFY_WHEN_OK: Final = "notify_when_ok"
 CONF_TRIPS_TO_CHECK: Final = "trips_to_check"
 CONF_CHECK_MODE: Final = "check_mode"
+CONF_KEEP_CHECKING: Final = "keep_checking"
 
 DEFAULT_MINUTES_BEFORE: Final = 60
 DEFAULT_DELAY_THRESHOLD: Final = 3

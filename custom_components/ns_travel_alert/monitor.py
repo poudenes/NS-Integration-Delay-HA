@@ -24,6 +24,7 @@ from .const import (
     CONF_KEYWORD,
     CONF_MINUTES_BEFORE,
     CONF_NOTIFY_TARGETS,
+    CONF_KEEP_CHECKING,
     CONF_NOTIFY_WHEN_OK,
     CONF_TO_STATION,
     CONF_TRIPS_TO_CHECK,
@@ -55,6 +56,9 @@ _LOGGER = logging.getLogger(__name__)
 # While inside the "minutes before" window, re-check the route this often so a
 # disruption that appears later still gets reported.
 RECHECK_INTERVAL = timedelta(minutes=5)
+# Without "keep checking", the single check may still run this long after its
+# moment (e.g. Home Assistant was restarting). Later than that, nothing is sent.
+SINGLE_CHECK_GRACE = timedelta(minutes=10)
 
 
 # Kept as a name for readability: a moment at which a route is checked.
@@ -169,11 +173,16 @@ class NSTravelAlertManager:
 
         if active is not None:
             state.seen[active.key] = active.anchor
-            due = (
-                active.key not in state.notified
-                or state.last_check is None
-                or now - state.last_check >= RECHECK_INTERVAL
-            )
+            # First check for this appointment: always. After that only when
+            # the route is set to keep checking until the check moment.
+            keep_checking = bool(cfg.get(CONF_KEEP_CHECKING, False))
+            if active.key not in state.notified:
+                due = keep_checking or now - active.trigger_at <= SINGLE_CHECK_GRACE
+            else:
+                due = keep_checking and (
+                    state.last_check is None
+                    or now - state.last_check >= RECHECK_INTERVAL
+                )
             if due:
                 await self.async_check_route(subentry_id, notify=True, event=active)
                 return

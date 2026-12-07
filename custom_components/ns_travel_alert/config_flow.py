@@ -46,6 +46,7 @@ from .const import (
     CONF_KEYWORD,
     CONF_MINUTES_BEFORE,
     CONF_NOTIFY_TARGETS,
+    CONF_KEEP_CHECKING,
     CONF_NOTIFY_WHEN_OK,
     CONF_TO_STATION,
     CONF_TRIPS_TO_CHECK,
@@ -230,6 +231,9 @@ def _route_schema(hass: HomeAssistant, defaults: dict[str, Any]) -> vol.Schema:
             ): NumberSelector(
                 NumberSelectorConfig(min=1, max=6, step=1, mode=NumberSelectorMode.BOX)
             ),
+            vol.Required(
+                CONF_KEEP_CHECKING, default=defaults.get(CONF_KEEP_CHECKING, False)
+            ): BooleanSelector(),
             vol.Required(
                 CONF_NOTIFY_WHEN_OK, default=defaults.get(CONF_NOTIFY_WHEN_OK, False)
             ): BooleanSelector(),

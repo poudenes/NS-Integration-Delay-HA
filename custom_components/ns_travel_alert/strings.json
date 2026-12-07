@@ -45,6 +45,7 @@
             "keyword": "Only appointments containing keyword (optional)",
             "delay_threshold": "Report delays from (min)",
             "trips_to_check": "Number of trains to check",
+            "keep_checking": "Keep checking until the check moment",
             "notify_when_ok": "Also notify when everything is fine"
           },
           "data_description": {
@@ -52,10 +53,11 @@
             "to_station": "NS station code, e.g. UT",
             "calendar": "An appointment in this calendar triggers the route check",
             "check_mode": "With 'last appointment' the time is counted from the end of the day's last appointment (return trip)",
-            "minutes_before": "This many minutes before the check moment (start or end of the appointment) the route is checked, then every 5 min until that moment",
+            "minutes_before": "This many minutes before the check moment (start or end of the appointment) the route is checked",
             "notify_targets": "Phones with the Home Assistant app (notify.mobile_app_…)",
             "keyword": "Empty = every timed appointment. Searches title, description and location",
-            "trips_to_check": "The next trains from the moment of checking"
+            "trips_to_check": "The next trains from the moment of checking",
+            "keep_checking": "Off: one check, X minutes before. On: check again every 5 minutes afterwards, with a notification when a delay or disruption appears later, or is resolved"
           }
         },
         "reconfigure": {
@@ -70,6 +72,7 @@
             "keyword": "Only appointments containing keyword (optional)",
             "delay_threshold": "Report delays from (min)",
             "trips_to_check": "Number of trains to check",
+            "keep_checking": "Keep checking until the check moment",
             "notify_when_ok": "Also notify when everything is fine"
           },
           "data_description": {
@@ -77,10 +80,11 @@
             "to_station": "NS station code, e.g. UT",
             "calendar": "An appointment in this calendar triggers the route check",
             "check_mode": "With 'last appointment' the time is counted from the end of the day's last appointment (return trip)",
-            "minutes_before": "This many minutes before the check moment (start or end of the appointment) the route is checked, then every 5 min until that moment",
+            "minutes_before": "This many minutes before the check moment (start or end of the appointment) the route is checked",
             "notify_targets": "Phones with the Home Assistant app (notify.mobile_app_…)",
             "keyword": "Empty = every timed appointment. Searches title, description and location",
-            "trips_to_check": "The next trains from the moment of checking"
+            "trips_to_check": "The next trains from the moment of checking",
+            "keep_checking": "Off: one check, X minutes before. On: check again every 5 minutes afterwards, with a notification when a delay or disruption appears later, or is resolved"
           }
         }
       },
